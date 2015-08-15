@@ -1,4 +1,6 @@
-This document describes how Test Client can be used for calling other services than [X-Road Adapter Example](https://github.com/petkivim/x-road-adapter-example). The default implementation calls X-Road Adapter Example's ```HelloService``` service using a random String, which size can be configured, as a parameter. The String can be placed in the message body and/or message attachment, and the same String is used in all the requests in a single execution. Calling some other service requires changes in the following classes:
+This document describes how Test Client can be used for calling other services than [X-Road Adapter Example](https://github.com/petkivim/x-road-adapter-example). The implementation of Test Client is based on [XRd4J](https://github.com/petkivim/xrd4j) library.
+
+The default implementation calls X-Road Adapter Example's ```HelloService``` service using a random String, which size can be configured, as a parameter. The String can be placed in the message body and/or message attachment, and the same String is used in all the requests in a single execution. Calling some other service requires changes in the following classes:
 
 * ```com.pkrete.xrd4j.tools.test_client.request.RequestFactory``` : class that generates clients based on the config file
 * ```com.pkrete.xrd4j.tools.test_client.serializer.HelloServiceRequestSerializer``` : class that serializes SOAP requests
@@ -66,8 +68,64 @@ if (!clientArr[5].equals("0")) {
 
 #### HelloServiceRequestSerializer
 
-The default implementation looks like this:
+The default implementation of ```serializeRequest``` method looks like this:
 
 ```
+protected void serializeRequest(ServiceRequest request, SOAPElement soapRequest, SOAPEnvelope envelope) throws SOAPException {
+  SOAPElement data = soapRequest.addChildElement(envelope.createName("name"));
+  data.addTextNode((String) request.getRequestData());
+
+  if (attachment != null && attachmentContentType != null) {
+    AttachmentPart attachPart = request.getSoapMessage().createAttachmentPart(attachment, attachmentContentType);
+    attachPart.setContentId("attachment_id");
+    request.getSoapMessage().addAttachmentPart(attachPart);
+  }
+}
+```
+
+The above code generates the XML below (```request.getRequestData()``` returns "Test"):
 
 ```
+<name>Test</name>
+```
+
+The XML presentation of the Person class could look like this:
+
+```
+<person>
+  <firstName>...</firstName>
+  <lastName>...</lastName>
+  <SSN>...</SSN>
+</person>
+```
+
+The implementation of ```serializeRequest``` that generates the above XML looks like this:
+
+```
+protected void serializeRequest(ServiceRequest request, SOAPElement soapRequest, SOAPEnvelope envelope) throws SOAPException {
+  // Create "Person" element
+  SOAPElement person = soapRequest.addChildElement(envelope.createName("Person"));
+
+  // Create "firstName" child element under "Person"
+  SOAPElement firstName= person.addChildElement(envelope.createName("firstName"));
+  // Add value to "firstName"
+  firstName.addTextNode(( (Person) request.getRequestData() ).getFirstName());
+
+  // Create "lastName" child element under "Person"
+  SOAPElement lastName= person.addChildElement(envelope.createName("lastName"));
+  // Add value to "firstName"
+  lastName.addTextNode(( (Person) request.getRequestData() ).getLastName());
+
+  // Create "SSN" child element under "Person"
+  SOAPElement ssn = person.addChildElement(envelope.createName("SSN"));
+  // Add value to "firstName"
+  ssn.addTextNode(( (Person) request.getRequestData() ).getSSN());
+
+  if (attachment != null && attachmentContentType != null) {
+    AttachmentPart attachPart = request.getSoapMessage().createAttachmentPart(attachment, attachmentContentType);
+    attachPart.setContentId("attachment_id");
+    request.getSoapMessage().addAttachmentPart(attachPart);
+  }
+```
+
+The ```serializeRequest``` method implement the serialization of the request data from Java object to SOAP.
