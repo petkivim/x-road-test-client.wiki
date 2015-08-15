@@ -170,5 +170,5 @@ In addition to the code changes ```clients.properties``` file must be configured
 # instance | memberClass | member | subsystem | msg body size (character cnt) | msg attachment size (character cnt)
 client=FI-TEST|GOV|1234567-8|TestClient|0|0
 # instance | memberClass | member | subsystem | service | version | namespace
-service=FI-DEV63|GOV|9876543-1|DemoService|personService|v1|http://test.x-road.fi/producer
+service=FI-DEV|GOV|9876543-1|DemoService|personService|v1|http://test.x-road.fi/producer
 ```
