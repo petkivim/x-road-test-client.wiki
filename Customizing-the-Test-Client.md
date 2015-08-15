@@ -128,4 +128,47 @@ protected void serializeRequest(ServiceRequest request, SOAPElement soapRequest,
   }
 ```
 
-The ```serializeRequest``` method implement the serialization of the request data from Java object to SOAP.
+The ```serializeRequest``` method implements the serialization of the request data from Java object to SOAP. [XRd4J](https://github.com/petkivim/xrd4j) library takes care of adding mandatory X-Road SOAP headers and other elements around the payload. 
+
+```
+<SOAP-ENV:Envelope xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/" xmlns:id="http://x-road.eu/xsd/identifiers" xmlns:sdsb="http://x-road.eu/xsd/sdsb.xsd">
+    <SOAP-ENV:Header>
+        <sdsb:client id:objectType="SUBSYSTEM">
+            <id:sdsbInstance>FI-TEST</id:sdsbInstance>
+            <id:memberClass>GOV</id:memberClass>
+            <id:memberCode>1234567-8</id:memberCode>
+            <id:subsystemCode>TestClient</id:subsystemCode>
+        </sdsb:client>
+        <sdsb:service id:objectType="SERVICE">
+            <id:sdsbInstance>FI-TEST</id:sdsbInstance>
+            <id:memberClass>GOV</id:memberClass>
+            <id:memberCode>9876543-1</id:memberCode>
+            <id:subsystemCode>DemoService</id:subsystemCode>
+            <id:serviceCode>personService</id:serviceCode>
+            <id:serviceVersion>v1</id:serviceVersion>
+        </sdsb:service>
+        <sdsb:userId>EE1234567890</sdsb:userId>
+        <sdsb:id>ID11234</sdsb:id>
+    </SOAP-ENV:Header>
+    <SOAP-ENV:Body>
+        <ns:personService xmlns:ns1="http://test.x-road.fi/producer">
+            <ns:request>
+                <ns:person>
+                    <ns:firstName>...</ns:firstName>
+                    <ns:lastName>...</ns:lastName>
+                    <ns:SSN>...</ns:SSN>
+                </ns:person>
+            </ns:request>
+        </ns:personService>
+    </SOAP-ENV:Body>
+</SOAP-ENV:Envelope> 
+```
+
+In addition to the code changes ```clients.properties``` file must be configured accordingly. **N.B.** After the modifications message body size and message attachment body size properties can be set to 0 as they don't have any effect. However, they **must not be removed** as the properties parser expects to find a fixed number of '|' separated fields.
+
+```
+# instance | memberClass | member | subsystem | msg body size (character cnt) | msg attachment size (character cnt)
+client=FI-TEST|GOV|1234567-8|TestClient|0|0
+# instance | memberClass | member | subsystem | service | version | namespace
+service=FI-DEV63|GOV|9876543-1|DemoService|personService|v1|http://test.x-road.fi/producer
+```
