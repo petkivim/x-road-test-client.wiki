@@ -54,10 +54,14 @@ request.setRequestData(person);
 If attachments are used, the below lines must be modified. ```attachmentData``` variable must contain the attachment value as a String.  
 
 ```
-// Person object as a String
-String attachmentData = person.toString();
-// Set content type to application/json
-((HelloServiceRequestSerializer) serializer).setAttachmentContentType("application/json");
+if (!clientArr[5].equals("0")) {
+  // Person object as a String
+  String attachmentData = person.toString();
+  // Set attachment value
+  ((HelloServiceRequestSerializer) serializer).setAttachment(attachmentData);
+  // Set content type to application/json
+  ((HelloServiceRequestSerializer) serializer).setAttachmentContentType("application/json");
+}
 ```
 
 #### HelloServiceRequestSerializer
